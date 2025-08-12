@@ -2,27 +2,30 @@ import SwiftUI
 
 /// `AppView` 是应用程序的真正根视图，是所有视图的容器。
 ///
-/// 它由`AppViewModel`驱动，负责在引导页和主应用内容之间进行切换。
+/// 它由`AppViewModel`驱动，负责在引导页、“What's New”和主应用内容之间进行切换。
 struct AppView: View {
     
-    /// App的顶层ViewModel。
     @StateObject var viewModel: AppViewModel
     
-    // AppView需要持有所有服务，以便在需要时将它们传递给子视图（如RootView）。
     let authService: AuthenticationService
     let monetizationService: MonetizationService
     
     var body: some View {
-        // 使用ZStack和过渡动画来实现平滑的视图切换
+        // 使用ZStack来管理顶层视图的切换，并为每个切换添加动画
         ZStack {
             if viewModel.shouldShowOnboarding {
                 OnboardingView(onComplete: {
-                    // 当引导页完成时，调用ViewModel的方法来更新状态
                     viewModel.completeOnboarding()
                 })
                 .transition(.asymmetric(insertion: .move(edge: .leading), removal: .move(edge: .leading)))
+            } else if viewModel.shouldShowWhatsNew {
+                // 新增逻辑：如果需要，显示版本新特性页面
+                WhatsNewView(onComplete: {
+                    viewModel.completeWhatsNew()
+                })
+                .transition(.asymmetric(insertion: .move(edge: .bottom), removal: .identity))
             } else {
-                // 当引导页完成后，显示主应用视图（RootView）
+                // 如果都不需要，显示主应用视图
                 RootView(
                     viewModel: RootViewModel(authService: authService),
                     authService: authService,
@@ -32,5 +35,6 @@ struct AppView: View {
             }
         }
         .animation(.easeInOut(duration: 0.5), value: viewModel.shouldShowOnboarding)
+        .animation(.easeInOut, value: viewModel.shouldShowWhatsNew)
     }
 }

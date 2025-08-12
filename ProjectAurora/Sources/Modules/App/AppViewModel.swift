@@ -12,22 +12,33 @@ class AppViewModel: ObservableObject {
     
     /// 向视图暴露是否应该显示引导页。
     /// 当这个值改变时（例如，用户完成了引导），视图会自动切换。
-    @Published var shouldShowOnboarding: Bool
-    
+    /// 向视图暴露是否应该显示引导页。
+     @Published var shouldShowOnboarding: Bool
+     
+     /// 向视图暴露是否应该显示“What's New”页面。
+     @Published var shouldShowWhatsNew: Bool
     // MARK: - Private Properties
     
     private let onboardingStatusService: OnboardingStatusService
+    private let whatsNewService: WhatsNewService
     private var cancellables = Set<AnyCancellable>()
     
     // MARK: - Initializer
     
-    init(onboardingStatusService: OnboardingStatusService) {
+    init(
+        onboardingStatusService: OnboardingStatusService,
+        whatsNewService: WhatsNewService
+    ) {
         self.onboardingStatusService = onboardingStatusService
+        self.whatsNewService = whatsNewService
         
         // 初始化时，直接从服务中读取当前状态
-        self.shouldShowOnboarding = !onboardingStatusService.hasCompletedOnboarding
+        let hasCompletedOnboarding = onboardingStatusService.hasCompletedOnboarding
+        self.shouldShowOnboarding = !hasCompletedOnboarding
         
-        // 订阅来自服务的状态变化
+        // 只有在完成引导页后，才需要判断是否显示What's New
+        self.shouldShowWhatsNew = hasCompletedOnboarding && whatsNewService.shouldShowWhatsNew
+        
         subscribeToOnboardingChanges()
     }
     
@@ -36,6 +47,15 @@ class AppViewModel: ObservableObject {
     /// 当用户完成引导页时，调用此方法。
     func completeOnboarding() {
         onboardingStatusService.markAsCompleted()
+        
+        // 完成引导后，重新检查是否需要显示What's New
+        self.shouldShowWhatsNew = whatsNewService.shouldShowWhatsNew
+    }
+    
+    /// 当用户关闭“What's New”页面时调用。
+    func completeWhatsNew() {
+        whatsNewService.markCurrentVersionAsSeen()
+        self.shouldShowWhatsNew = false // 直接将状态设置为false，关闭视图
     }
     
     // MARK: - Private Methods
