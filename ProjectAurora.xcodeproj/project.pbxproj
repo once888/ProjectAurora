@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A526E7872E4B5AF700DAD1F3 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A526E7862E4B5AF700DAD1F3 /* FirebaseAuth */; };
+		A526E7902E4C4A4E00DAD1F3 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = A526E78F2E4C4A4E00DAD1F3 /* Supabase */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A526E70D2E4B2F5700DAD1F3 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A526E7902E4C4A4E00DAD1F3 /* Supabase in Frameworks */,
+				A526E7872E4B5AF700DAD1F3 /* FirebaseAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +85,7 @@
 				A526E6FD2E4B2F5500DAD1F3 /* ProjectAurora */,
 				A526E70F2E4B2F5700DAD1F3 /* ProjectAuroraTests */,
 				A526E7192E4B2F5700DAD1F3 /* ProjectAuroraUITests */,
+				A526E7852E4B5AF700DAD1F3 /* Frameworks */,
 				A526E6FC2E4B2F5500DAD1F3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,6 +98,13 @@
 				A526E7162E4B2F5700DAD1F3 /* ProjectAuroraUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A526E7852E4B5AF700DAD1F3 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,6 +127,8 @@
 			);
 			name = ProjectAurora;
 			packageProductDependencies = (
+				A526E7862E4B5AF700DAD1F3 /* FirebaseAuth */,
+				A526E78F2E4C4A4E00DAD1F3 /* Supabase */,
 			);
 			productName = ProjectAurora;
 			productReference = A526E6FB2E4B2F5500DAD1F3 /* ProjectAurora.app */;
@@ -195,6 +212,10 @@
 			);
 			mainGroup = A526E6F22E4B2F5500DAD1F3;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A526E7812E4B56B000DAD1F3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				A526E78B2E4C49EB00DAD1F3 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A526E6FC2E4B2F5500DAD1F3 /* Products */;
 			projectDirPath = "";
@@ -591,6 +612,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A526E7812E4B56B000DAD1F3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.1.0;
+			};
+		};
+		A526E78B2E4C49EB00DAD1F3 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A526E7862E4B5AF700DAD1F3 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A526E7812E4B56B000DAD1F3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		A526E78F2E4C4A4E00DAD1F3 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A526E78B2E4C49EB00DAD1F3 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A526E6F32E4B2F5500DAD1F3 /* Project object */;
 }

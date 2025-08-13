@@ -1,47 +1,42 @@
 import SwiftUI
+import Firebase // 确保在这里导入Firebase
 
 @main
 struct ProjectAuroraApp: App {
     
-    // MARK: - App-Level State Objects and Services
-    
-    /// App的顶层ViewModel，管理引导流程和版本更新提示。
     @StateObject private var appViewModel: AppViewModel
     
-    // 在App顶层创建并持有所有需要的服务实例。
-    // 这些服务将在整个App的生命周期内存在。
     private let authService: AuthenticationService
     private let monetizationService: MonetizationService
     private let onboardingStatusService: OnboardingStatusService
-    private let whatsNewService: WhatsNewService // 新增服务
-    
-    // MARK: - Initializer
+    private let whatsNewService: WhatsNewService
     
     init() {
-        // 1. 创建所有需要的服务实例
-        let onboardingService = UserDefaultsOnboardingStatusService()
-        let authService = MockAuthenticationService(isLoggedIn: false)
-        let monetizationService = MockMonetizationService()
-        let whatsNewService = UserDefaultsWhatsNewService() // 实例化新服务
+        // **修复：将Firebase配置移到首行**
+        // 必须先配置FirebaseApp，然后才能创建任何依赖它的服务。
+        FirebaseApp.configure()
         
-        // 2. 将服务实例保存到属性中
+        // 现在可以安全地创建我们的服务了
+        let authService = FirebaseAuthenticationService()
+        let onboardingService = UserDefaultsOnboardingStatusService()
+        let monetizationService = MockMonetizationService()
+        let whatsNewService = UserDefaultsWhatsNewService()
+        
+        // 将服务实例保存到属性中
         self.onboardingStatusService = onboardingService
         self.authService = authService
         self.monetizationService = monetizationService
         self.whatsNewService = whatsNewService
         
-        // 3. 创建顶层ViewModel并注入其需要的所有服务
+        // 创建顶层ViewModel并注入其需要的所有服务
         _appViewModel = StateObject(wrappedValue: AppViewModel(
             onboardingStatusService: onboardingService,
-            whatsNewService: whatsNewService // 注入新服务
+            whatsNewService: whatsNewService
         ))
     }
     
-    // MARK: - Body
-    
     var body: some Scene {
         WindowGroup {
-            // 4. 将顶层ViewModel和所有其他服务实例传递给AppView
             AppView(
                 viewModel: appViewModel,
                 authService: authService,
