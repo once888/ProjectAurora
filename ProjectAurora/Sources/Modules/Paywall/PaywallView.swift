@@ -44,31 +44,165 @@ struct PaywallView: View {
         }
     }
     
-    /// 付费墙的主要内容视图
+    /// 付费墙的主要内容视图（重设为对比式付费墙）
     private var mainPaywallContent: some View {
         VStack(spacing: Theme.Spacing.medium) {
-            // 特性列表
-            featureListView
+            headerView
                 .padding(.top, Theme.Spacing.large)
-            
-            // 商品选项
-            productSelectionView
-            
-            Spacer()
-            
-            // 恢复购买和法律信息
+
+            if viewModel.isOfferActive { countdownBanner }
+
+            planSelectionView
+
+            primaryCTA
+                .padding(.top, Theme.Spacing.small)
+
+            comparisonSection
+                .padding(.top, Theme.Spacing.medium)
+
+            serialRedeemSection
+                .padding(.top, Theme.Spacing.small)
+
+            Spacer(minLength: Theme.Spacing.medium)
+
             footerButtons
         }
         .padding(.horizontal, Theme.Spacing.medium)
     }
     
-    /// 特性列表
-    private var featureListView: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.medium) {
-            FeatureRow(icon: "sparkles", text: "无限次AI调用")
-            FeatureRow(icon: "icloud.and.arrow.up.fill", text: "跨设备云同步")
-            FeatureRow(icon: "lock.open.fill", text: "解锁所有高级模板")
+    /// 顶部标题与卖点
+    private var headerView: some View {
+        VStack(spacing: Theme.Spacing.small) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 44))
+                .foregroundStyle(Theme.Colors.accent)
+            Text("解锁 Aurora 高级功能")
+                .font(Theme.Fonts.largeTitle)
+                .foregroundColor(Theme.Colors.primaryText)
+            Text("更快的 AI 能力 · 云同步 · 全部模板")
+                .font(Theme.Fonts.headline)
+                .foregroundColor(Theme.Colors.secondaryText)
         }
+    }
+
+    /// 限时优惠倒计时
+    private var countdownBanner: some View {
+        HStack {
+            Image(systemName: "clock.fill")
+            Text("限时优惠结束于")
+            Text(viewModel.timeRemainingText)
+                .fontWeight(.semibold)
+        }
+        .font(Theme.Fonts.body)
+        .foregroundColor(Theme.Colors.primaryButtonText)
+        .padding(Theme.Spacing.small)
+        .frame(maxWidth: .infinity)
+        .background(Theme.Colors.accent)
+        .cornerRadius(Theme.Radii.standard)
+    }
+
+    /// 方案选择（卡片对比）
+    private var planSelectionView: some View {
+        VStack(spacing: Theme.Spacing.small) {
+            ForEach(viewModel.products, id: \.id) { product in
+                PlanCard(
+                    product: product,
+                    selected: viewModel.selectedProductId == product.id,
+                    badge: viewModel.discountBadge(for: product)
+                ) {
+                    viewModel.selectedProductId = product.id
+                }
+            }
+        }
+    }
+
+    /// 主按钮
+    private var primaryCTA: some View {
+        Button(action: { viewModel.purchaseSelected() }) {
+            HStack {
+                Image(systemName: "lock.open.fill")
+                Text("立刻解锁高级功能")
+            }
+            .font(Theme.Fonts.headline)
+            .foregroundColor(Theme.Colors.primaryButtonText)
+            .padding(Theme.Spacing.medium)
+            .frame(maxWidth: .infinity)
+            .background(Theme.Colors.accent)
+            .cornerRadius(Theme.Radii.standard)
+        }
+        .disabled(viewModel.products.isEmpty)
+    }
+
+    /// 对比区：明确三种方案差异
+    private var comparisonSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+            Text("方案对比")
+                .font(Theme.Fonts.headline)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+                    Text("")
+                    Text("无限次AI调用")
+                    Text("跨设备云同步")
+                    Text("全部高级模板")
+                    Text("优先体验新功能")
+                    Text("按月灵活取消")
+                    Text("一次购买永久使用")
+                }
+                Spacer()
+                VStack(spacing: Theme.Spacing.small) {
+                    Text("月度")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "xmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "xmark")
+                }
+                Spacer()
+                VStack(spacing: Theme.Spacing.small) {
+                    Text("年度")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "xmark")
+                    Image(systemName: "xmark")
+                }
+                Spacer()
+                VStack(spacing: Theme.Spacing.small) {
+                    Text("永久")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark")
+                    Image(systemName: "xmark")
+                    Image(systemName: "checkmark")
+                }
+            }
+            .font(Theme.Fonts.body)
+            .foregroundColor(Theme.Colors.primaryText)
+        }
+    }
+
+    /// 序列号兑换（可折叠）
+    private var serialRedeemSection: some View {
+        DisclosureGroup("已有序列号？点击兑换") {
+            VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+                HStack {
+                    TextField("例如：AUR-YEAR-XXXX", text: $viewModel.serialCode)
+                        .textFieldStyle(.roundedBorder)
+                    Button("兑换") { viewModel.redeemSerialCode() }
+                        .buttonStyle(.borderedProminent)
+                }
+                if let msg = viewModel.redeemErrorMessage {
+                    Text(msg)
+                        .font(.footnote)
+                        .foregroundColor(Theme.Colors.destructiveText)
+                }
+            }
+            .padding(.top, Theme.Spacing.small)
+        }
+        .font(Theme.Fonts.body)
     }
     
     /// 商品选项列表
@@ -175,6 +309,106 @@ struct ProductRow: View {
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
         .foregroundColor(Theme.Colors.primaryText)
+    }
+}
+
+// MARK: - Plan Card
+private struct PlanCard: View {
+    let product: Product
+    let selected: Bool
+    let badge: String?
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(alignment: .center, spacing: Theme.Spacing.medium) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(displayTitle)
+                            .font(Theme.Fonts.headline)
+                        if let badge = badge {
+                            Text(badge)
+                                .font(.caption)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Color.orange.opacity(0.15))
+                                .foregroundColor(.orange)
+                                .cornerRadius(6)
+                        }
+                    }
+                    Text(displaySubtitle)
+                        .font(.subheadline)
+                        .foregroundColor(Theme.Colors.secondaryText)
+                }
+                Spacer()
+                VStack(alignment: .trailing) {
+                    Text(displayPrice)
+                        .font(Theme.Fonts.headline)
+                    if let per = perText {
+                        Text(per)
+                            .font(.footnote)
+                            .foregroundColor(Theme.Colors.secondaryText)
+                    }
+                }
+                if selected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Theme.Colors.accent)
+                } else {
+                    Image(systemName: "circle")
+                        .foregroundStyle(Theme.Colors.secondaryText)
+                }
+            }
+            .padding(Theme.Spacing.medium)
+            .background(
+                Group {
+                    if selected {
+                        Theme.Colors.accent.opacity(0.1)
+                    } else {
+                        Color.gray.opacity(0.08)
+                    }
+                }
+            )
+            .overlay(
+                Group { 
+                    if selected {
+                        RoundedRectangle(cornerRadius: Theme.Radii.standard)
+                            .stroke(Theme.Colors.accent, lineWidth: 1)
+                    } else {
+                        RoundedRectangle(cornerRadius: Theme.Radii.standard)
+                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                    }
+                }
+            )
+            .cornerRadius(Theme.Radii.standard)
+            .foregroundColor(Theme.Colors.primaryText)
+        }
+    }
+
+    private var displayTitle: String {
+        switch product.id.lowercased() {
+        case let id where id.contains("month"): return "月度会员"
+        case let id where id.contains("year"): return "年度会员"
+        case let id where id.contains("life"): return "永久会员"
+        default: return product.displayName
+        }
+    }
+
+    private var displaySubtitle: String {
+        switch product.id.lowercased() {
+        case let id where id.contains("month"): return "按月灵活，随时取消"
+        case let id where id.contains("year"): return "最受欢迎，年省更多"
+        case let id where id.contains("life"): return "一次购买，永久解锁"
+        default: return product.description
+        }
+    }
+
+    private var displayPrice: String { product.priceString }
+    private var perText: String? {
+        let id = product.id.lowercased()
+        if id.contains("month") { return "每月" }
+        if id.contains("year") { return "每年" }
+        if id.contains("life") { return nil }
+        return nil
     }
 }
 

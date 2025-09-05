@@ -62,4 +62,23 @@ class MockMonetizationService: MonetizationService, ObservableObject {
             print("ℹ️ MockMonetization: 用户已有有效订阅，无需恢复。")
         }
     }
+
+    // MARK: - Serial Code Redeem
+    func redeem(serialCode: String) async throws {
+        print("🤖 MockMonetization: 正在模拟校验序列号 \(serialCode)...")
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        let normalized = serialCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        if normalized.hasPrefix("AUR-LIFE-") || normalized.hasPrefix("AUR-LIFETIME-") {
+            self.status = .subscribed(planName: "永久会员 (序列号)")
+            print("✅ MockMonetization: 序列号激活——永久会员")
+        } else if normalized.hasPrefix("AUR-YEAR-") || normalized.hasPrefix("AUR-ANNUAL-") {
+            self.status = .subscribed(planName: "年度会员 (序列号)")
+            print("✅ MockMonetization: 序列号激活——年度会员")
+        } else if normalized.hasPrefix("AUR-MONTH-") || normalized.hasPrefix("AUR-MONTHLY-") {
+            self.status = .subscribed(planName: "月度会员 (序列号)")
+            print("✅ MockMonetization: 序列号激活——月度会员")
+        } else {
+            throw NSError(domain: "MockMonetizationService", code: 400, userInfo: [NSLocalizedDescriptionKey: "无效的序列号"])
+        }
+    }
 }

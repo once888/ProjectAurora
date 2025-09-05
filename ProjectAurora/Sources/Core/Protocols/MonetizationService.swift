@@ -55,4 +55,8 @@ protocol MonetizationService {
     /// 这对于用户更换设备或重新安装应用至关重要。
     /// - Throws: 如果恢复购买失败，则抛出错误。
     func restorePurchases() async throws
+
+    /// 使用序列号激活会员（例如：月度、年度、永久）。
+    /// - Parameter serialCode: 序列号字符串（例如：`AUR-YEAR-XXXX`）。
+    func redeem(serialCode: String) async throws
 }
