@@ -9,9 +9,10 @@ enum Theme {
     
     /// 颜色集
     enum Colors {
-        static let background = Color(hex: "#FFFFFF")
-        static let primaryText = Color(hex: "#1D1D1F")
-        static let secondaryText = Color(hex: "#8A8A8E")
+        // 使用系统语义颜色以便自动适配深/浅色
+        static let background = Color(uiColor: .systemBackground)
+        static let primaryText = Color(uiColor: .label)
+        static let secondaryText = Color(uiColor: .secondaryLabel)
         
         static let accent = LinearGradient(
             colors: [Color(hex: "#6E64F0"), Color(hex: "#4388F5")],
@@ -44,5 +45,23 @@ enum Theme {
     /// 圆角集
     enum Radii {
         static let standard: CGFloat = 10
+    }
+}
+
+/// 应用主题模式：跟随系统 / 浅色 / 深色
+enum ThemeMode: String, CaseIterable, Identifiable, Hashable {
+    case system
+    case light
+    case dark
+    
+    var id: String { rawValue }
+    
+    /// 映射到 SwiftUI 的 `ColorScheme?`
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
     }
 }

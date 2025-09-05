@@ -9,6 +9,15 @@ struct SettingsView: View {
     @StateObject var viewModel: SettingsViewModel
     @Environment(\.dismiss) var dismiss
     
+    // 主题模式持久化：system/light/dark
+    @AppStorage("themeMode") private var themeModeRaw: String = ThemeMode.system.rawValue
+    private var themeModeBinding: Binding<ThemeMode> {
+        Binding<ThemeMode>(
+            get: { ThemeMode(rawValue: themeModeRaw) ?? .system },
+            set: { themeModeRaw = $0.rawValue }
+        )
+    }
+    
     var body: some View {
         NavigationView {
             List {
@@ -44,6 +53,16 @@ struct SettingsView: View {
                             // TODO: 在这里弹出付费墙
                         }
                     }
+                }
+                
+                // MARK: - 外观
+                Section(header: Text("外观")) {
+                    Picker("主题模式", selection: themeModeBinding) {
+                        Text("跟随系统").tag(ThemeMode.system)
+                        Text("浅色").tag(ThemeMode.light)
+                        Text("深色").tag(ThemeMode.dark)
+                    }
+                    .pickerStyle(.segmented)
                 }
                 
                 // MARK: - 关于部分

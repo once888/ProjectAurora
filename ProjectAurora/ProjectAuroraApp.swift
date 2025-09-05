@@ -5,6 +5,8 @@ import Firebase // 确保在这里导入Firebase
 struct ProjectAuroraApp: App {
     
     @StateObject private var appViewModel: AppViewModel
+    @AppStorage("themeMode") private var themeModeRaw: String = ThemeMode.system.rawValue
+    private var themeMode: ThemeMode { ThemeMode(rawValue: themeModeRaw) ?? .system }
     
     private let authService: AuthenticationService
     private let monetizationService: MonetizationService
@@ -42,6 +44,7 @@ struct ProjectAuroraApp: App {
                 authService: authService,
                 monetizationService: monetizationService
             )
+            .preferredColorScheme(themeMode.colorScheme)
         }
     }
 }
