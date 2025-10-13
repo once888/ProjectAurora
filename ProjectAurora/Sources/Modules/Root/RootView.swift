@@ -20,7 +20,7 @@ struct RootView: View {
     @StateObject private var exploreViewModel = ExploreViewModel()
     @StateObject private var profileViewModel: ProfileViewModel
     @StateObject private var homeViewModel = HomeViewModel()
-    @StateObject private var tasksViewModel = TasksViewModel()
+    @StateObject private var journalViewModel = JournalEntriesViewModel()
     @State private var selectedTab: Tab = .home
     @State private var subscriptionStatus: SubscriptionStatus = .notSubscribed
     
@@ -105,7 +105,7 @@ struct RootView: View {
         NavigationStack {
             HomeView(
                 viewModel: homeViewModel,
-                tasksViewModel: tasksViewModel,
+                journalViewModel: journalViewModel,
                 pricingConfiguration: viewModel.templatePreference?.pricingConfiguration,
                 subscriptionStatus: subscriptionStatus,
                 onUpgrade: { isShowingPaywall = true }
@@ -144,7 +144,7 @@ struct RootView: View {
         NavigationStack {
             ExploreView(
                 viewModel: exploreViewModel,
-                tasksViewModel: tasksViewModel
+                journalViewModel: journalViewModel
             )
 #if os(iOS) || os(tvOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -192,9 +192,7 @@ private extension RootView {
             templatePack: viewModel.activeTemplatePack,
             preference: viewModel.templatePreference
         )
-        let pomodoroEnabled = viewModel.templatePreference?.isPomodoroEnabled ?? true
-        tasksViewModel.updatePomodoroEnabled(pomodoroEnabled)
-        homeViewModel.refresh(with: tasksViewModel.tasks)
+        homeViewModel.refresh(with: journalViewModel.entries)
     }
 
 }

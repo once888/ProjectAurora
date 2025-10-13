@@ -1,29 +1,19 @@
 import CoreData
 
-extension AuroraTask {
-    init(entity: TaskEntity) {
+extension JournalEntry {
+    init(entity: JournalEntryEntity) {
         self.init(
             id: entity.id ?? UUID(),
             title: entity.title ?? "",
-            isCompleted: entity.isCompleted,
-            completedAt: entity.completedAt,
-            focusDurationMinutes: Int(entity.focusDuration),
-            completedPomodoros: Int(entity.completedPomodoros),
-            targetPomodoros: Int(entity.targetPomodoros)
-        )
-    }
-}
-
-extension TaskHistoryRecord {
-    init(session: PomodoroSessionEntity) {
-        self.init(
-            id: session.id ?? UUID(),
-            taskID: session.task?.id ?? UUID(),
-            title: session.task?.title ?? "",
-            occurredAt: session.occurredAt ?? Date(),
-            durationMinutes: Int(session.durationMinutes),
-            pomodoroCount: Int(session.task?.completedPomodoros ?? 0),
-            status: session.wasCompleted ? .completed : .unfinished
+            body: entity.body ?? "",
+            createdAt: entity.createdAt ?? Date(),
+            lastEditedAt: entity.lastEditedAt ?? entity.createdAt ?? Date(),
+            mood: entity.mood.flatMap(JournalEntry.Mood.init(rawValue:)),
+            tags: entity.tags?
+                .split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty } ?? [],
+            isPinned: entity.isPinned
         )
     }
 }
@@ -77,31 +67,15 @@ extension TemplatePreferenceEntity {
     }
 }
 
-extension TaskEntity {
-    func update(from task: AuroraTask) {
-        id = task.id
-        title = task.title
-        isCompleted = task.isCompleted
-        completedAt = task.completedAt
-        focusDuration = Int16(task.focusDurationMinutes)
-        completedPomodoros = Int16(task.completedPomodoros)
-        targetPomodoros = Int16(task.targetPomodoros)
-        if createdAt == nil {
-            createdAt = Date()
-        }
-    }
-}
-
-extension PomodoroSessionEntity {
-    func update(from record: TaskHistoryRecord, context: NSManagedObjectContext) {
-        id = record.id
-        occurredAt = record.occurredAt
-        durationMinutes = Int16(record.durationMinutes)
-        wasCompleted = record.status == .completed
-        if task == nil {
-            let fetch: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
-            fetch.predicate = NSPredicate(format: "id == %@", record.taskID as CVarArg)
-            task = (try? context.fetch(fetch))?.first
-        }
+extension JournalEntryEntity {
+    func update(from entry: JournalEntry) {
+        id = entry.id
+        title = entry.title
+        body = entry.body
+        createdAt = entry.createdAt
+        lastEditedAt = entry.lastEditedAt
+        mood = entry.mood?.rawValue
+        tags = entry.tags.joined(separator: ",")
+        isPinned = entry.isPinned
     }
 }

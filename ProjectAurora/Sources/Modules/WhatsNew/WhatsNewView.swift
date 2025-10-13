@@ -18,19 +18,19 @@ class WhatsNewViewModel: ObservableObject {
     /// 未来可以从服务器动态获取，现在我们先硬编码。
     let items: [WhatsNewItem] = [
         WhatsNewItem(
-            systemImageName: "gearshape.2.fill",
-            title: "全新设置页面",
-            subtitle: "现在您可以在全新的设置页面中管理您的账户和订阅状态。"
+            systemImageName: "square.and.pencil",
+            title: "开发者日记体验",
+            subtitle: "全局替换为 Dev Diary 模式，用片段记录灵感、卡点与下一步计划。"
         ),
         WhatsNewItem(
-            systemImageName: "dollarsign.circle.fill",
-            title: "应用内购买",
-            subtitle: "我们已上线订阅功能，解锁高级版以获取所有功能。"
+            systemImageName: "waveform.path.ecg",
+            title: "情绪与字数洞察",
+            subtitle: "首页自动汇总情绪趋势与字数增量，帮助你调节开发节奏。"
         ),
         WhatsNewItem(
-            systemImageName: "wand.and.stars",
-            title: "视觉主题引擎",
-            subtitle: "整个App的UI已由全新的主题引擎驱动，为您带来更统一的视觉体验。"
+            systemImageName: "calendar.badge.clock",
+            title: "发现页时光机",
+            subtitle: "按日期、标签、情绪回溯历史日记，快速定位某天的调试现场。"
         )
     ]
     

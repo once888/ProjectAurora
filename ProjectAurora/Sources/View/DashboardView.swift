@@ -13,7 +13,7 @@ struct DashboardView: View {
             BreathingGradientView()
 
             VStack(spacing: 32) {
-                Text("Momentum Dashboard")
+                Text("Dev Diary Dashboard")
                     .font(.system(size: 34, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.92))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -70,10 +70,10 @@ struct DashboardView: View {
                     }
 
                     VStack(spacing: 6) {
-                        Text("18")
+                        Text("12")
                             .font(.system(size: 72, weight: .bold, design: .rounded))
                             .foregroundStyle(Color.white)
-                        Text("Tasks completed")
+                        Text("Entries captured")
                             .font(.system(size: 18, weight: .medium, design: .rounded))
                             .foregroundStyle(Color.white.opacity(0.65))
                     }
@@ -88,11 +88,15 @@ struct DashboardView: View {
                                 .shadow(color: Color.white.opacity(0.6), radius: 10, x: 0, y: 0)
                         }
 
-                    Text("Up 24% vs last week. Keep riding the flow.")
+                    Text("Word count up 24% vs last week，保持这个节奏。")
                         .font(.system(size: 15, weight: .regular, design: .rounded))
                         .foregroundStyle(Color.white.opacity(0.58))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)
+
+                    Text("累计 3.1k 字 · 标签 #debug 占比最高")
+                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.6))
                 }
                 .padding(32)
                 .background(

@@ -1,6 +1,6 @@
-# iOS 前端模板，Project Aurora (SwiftUI)
+# iOS 前端模板，Project Aurora — Dev Diary Edition (SwiftUI)
 
-一套可直接上手的 iOS 应用模板：基于 SwiftUI + Combine + MVVM，内置多模块架构、主题系统（浅色/深色/跟随系统）、引导页、"What's New"、设置页、付费墙和可替换的服务层（认证、变现、配置）。旨在帮助你快速从零到一，专注业务而非脚手架。
+一套可直接上手的开发者日记应用模板：基于 SwiftUI + Combine + MVVM，内置多模块架构、主题系统（浅色/深色/跟随系统）、引导页、"What's New"、设置页、付费墙和可替换的服务层（认证、变现、配置）。帮助你快速搭建离线本地的 Dev Diary，专注记录灵感与卡点，而非脚手架。
 
 > 💡 **快速重命名**：使用 `./scripts/rename_project.sh` 一键将项目改为你的应用名称，详见 [QUICK_RENAME.md](QUICK_RENAME.md) 或 [RENAME_GUIDE.md](RENAME_GUIDE.md)。
 
@@ -9,7 +9,7 @@
 - 主题与外观：跟随系统、浅色、深色三种模式，可在设置页手动切换。
 - 现代架构：SwiftUI + Combine + MVVM，协议驱动的依赖注入，可替换服务实现。
 - 启动流程：引导页（Onboarding）与 “What's New” 版本更新说明自动编排。
-- 模板向导：三步选择 Todo / 记账 / 日记模板，自定义品牌主题并落地默认内容。
+- 模板向导：三步完成 Dev Diary 配置，选定品牌主题、记录风格与提醒时间。
 - 根视图与导航：`TabView` 三分区（首页 / 发现 / 我的），动画切换与状态联动。
 - 认证与账户：封装 `AuthenticationService` 协议，提供 Firebase 实现与 Mock。
 - 变现与付费墙：封装 `MonetizationService` 协议，内置付费墙 UI 与 Mock 流程（购买/恢复/序列号兑换）。
@@ -58,15 +58,15 @@ xcodebuild -project ProjectAurora/ProjectAurora.xcodeproj -scheme ProjectAurora 
 - WhatsNew：版本更新说明页，集中展示本版亮点，完成后进入主流程。
 - Settings：设置中心（账户信息、订阅状态、外观切换、政策链接）。
 - Paywall：付费墙 UI（方案卡片、限时优惠、主 CTA、恢复购买、序列号兑换）。
-- TemplateWizard：三步引导选择 Todo / 记账 / 日记模板，自定义品牌主题与默认分类。
-- Home：根据模板偏好动态渲染任务列表、记账概览或日记时间线，并展示品牌主题色。
+- TemplateWizard：三步引导配置 Dev Diary 模板，自定义品牌主题与记录风格。
+- Home：提供轻量闪记、情绪洞察与标签聚合的日记首页，并展示品牌主题色。
 
 ## 模板向导与模板包
 
-- 首次完成 Onboarding 后会进入 Template Wizard：选择模板类型 → 配置品牌主题与图标 → 确认默认分类与示例内容。
+- 首次完成 Onboarding 后会进入 Template Wizard：挑选 Dev Diary 变体 → 配置品牌主题与提醒 → 确认示例内容。
 - 选择结果会生成 `UserTemplatePreference`，通过 `TemplatePreferenceService`（默认实现：`UserDefaultsTemplatePreferenceService`）持久化。
-- 模板列表由 `TemplatePackRepository` 提供（示例实现：`StaticTemplatePackRepository`），便于后续接入远端配置。
-- 主界面（Home / Explore / Settings）会订阅模板偏好，动态切换展示内容；设置页支持一键重置并重新进入向导。
+- 模板列表由 `TemplatePackRepository` 提供（示例实现：`StaticTemplatePackRepository`），当前内置 Dev Diary，可扩展为远端配置。
+- 主界面（Home / Explore / Settings）会订阅模板偏好，动态切换日记体验；设置页支持一键重置并重新进入向导。
 - 关键用户行为（模板选择、重置、主页互动）通过 `AnalyticsService` 记录，默认 Console 输出，易于替换为真实埋点平台。
 
 ## 服务与协议

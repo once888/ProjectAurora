@@ -10,43 +10,44 @@ import Testing
 
 struct ProjectAuroraTests {
 
-    @Test func templateWizardBuildsTodoPreference() async throws {
+    @Test func templateWizardBuildsJournalPreference() async throws {
         let repository = StaticTemplatePackRepository()
         let viewModel = TemplateWizardViewModel(templateRepository: repository, now: { Date(timeIntervalSince1970: 0) })
 
-        viewModel.selectedTemplate = .todo
-        viewModel.todoDraft.defaultGroup = .work
-        viewModel.todoDraft.enablePomodoro = false
+        viewModel.selectedTemplate = .journal
+        viewModel.journalDraft.entryMode = .mixed
+        viewModel.journalDraft.theme = .dawn
 
         let preference = viewModel.buildPreference()
 
-        #expect(preference?.selectedTemplate == .todo)
-        #expect(preference?.extraSettings["defaultGroup"]?.stringValue == "work")
-        #expect(preference?.extraSettings["brandTheme"]?.stringValue == BrandThemeProvider.defaultTheme(for: .todo).id)
+        #expect(preference?.selectedTemplate == .journal)
+        #expect(preference?.extraSettings["entryMode"]?.stringValue == "mixed")
+        #expect(preference?.extraSettings["brandTheme"]?.stringValue == BrandThemeProvider.defaultTheme(for: .journal).id)
     }
 
     @Test func homeViewModelUpdatesWithTemplate() async throws {
         let repository = StaticTemplatePackRepository()
-        let pack = repository.template(for: .finance)
+        let pack = repository.template(for: .journal)
         var preference = UserTemplatePreference(
-            selectedTemplate: .finance,
-            selectedVariantID: "finance.manual",
+            selectedTemplate: .journal,
+            selectedVariantID: "journal.structured",
             reminderTimeComponents: nil,
             extraSettings: [
-                "currency": AnyCodable(.string("usd")),
-                "brandTheme": AnyCodable(.string(BrandThemeProvider.defaultTheme(for: .finance).id))
+                "entryMode": AnyCodable(.string("structured")),
+                "brandTheme": AnyCodable(.string(BrandThemeProvider.defaultTheme(for: .journal).id))
             ],
             createdAt: Date(),
             updatedAt: Date()
         )
-        preference.extraSettings["brandTheme"] = AnyCodable(.string(BrandThemeProvider.defaultTheme(for: .finance).id))
+        preference.extraSettings["brandTheme"] = AnyCodable(.string(BrandThemeProvider.defaultTheme(for: .journal).id))
 
         let viewModel = HomeViewModel()
-        viewModel.update(templatePack: pack, preference: preference)
+        viewModel.applyTemplateContext(templatePack: pack, preference: preference)
+        viewModel.refresh(with: JournalEntry.sampleData)
 
-        #expect(viewModel.heroTitle == TemplateType.finance.marketingTitle)
+        #expect(viewModel.heroTitle.contains("今日"))
         #expect(viewModel.sections.count == 3)
-        #expect(viewModel.activeTheme.template == .finance)
+        #expect(viewModel.activeTheme.template == .journal)
     }
 
 }

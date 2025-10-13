@@ -4,7 +4,7 @@ import Foundation
 /// This makes it easy to switch到未来的日记或记事本体验，而无需侵入式地修改多处代码。
 enum AppExperience {
     /// 当前重点打造的项目。后续切换日记或记事本时，只需在这里调整。
-    static let activeProject: TemplateType = .todo
+    static let activeProject: TemplateType = .journal
 
     /// 引导完成后默认注入的模板偏好配置。
     static func defaultTemplatePreference(now: Date = Date()) -> UserTemplatePreference {
@@ -23,7 +23,8 @@ enum AppExperience {
             ]
         case .journal:
             baseSettings = [
-                "entryMode": AnyCodable(.string("text")),
+                "entryMode": AnyCodable(.string("developer")),
+                "defaultMood": AnyCodable(.string(JournalEntry.Mood.neutral.rawValue)),
                 "pricingCurrency": AnyCodable(.string(TemplatePricingCurrency.cny.rawValue))
             ]
         }
@@ -45,7 +46,7 @@ enum AppExperience {
         case .finance:
             return DateComponents(hour: 20, minute: 30)
         case .journal:
-            return DateComponents(hour: 21, minute: 30)
+            return DateComponents(hour: 22, minute: 0)
         }
     }
 
@@ -56,7 +57,7 @@ enum AppExperience {
         case .finance:
             return "finance.manual"
         case .journal:
-            return "journal.text"
+            return "journal.structured"
         }
     }
 }

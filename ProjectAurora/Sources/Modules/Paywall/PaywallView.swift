@@ -341,19 +341,19 @@ struct PaywallFeatureContext {
     let redeemPlaceholder: String
 
     static let generic = PaywallFeatureContext(
-        featureName: "Aurora",
-        heroTitle: "解锁 Aurora 高级功能",
-        heroSubtitle: "更快的 AI 能力 · 云同步 · 全部模板",
+        featureName: "Dev Diary Pro",
+        heroTitle: "解锁 Dev Diary Pro",
+        heroSubtitle: "把日常记录，变成可复用的知识资产",
         heroSymbolName: "sparkles",
-        ctaTitle: "立即解锁高级功能",
-        highlightsTitle: "高级功能亮点",
+        ctaTitle: "立即解锁 Pro",
+        highlightsTitle: "Pro 版亮点",
         highlights: [
-            Highlight(icon: "bolt.fill", title: "AI 智能助手", subtitle: "批量生成模板，提升工作效率"),
-            Highlight(icon: "icloud.fill", title: "跨设备同步", subtitle: "在手机、Pad 与桌面间无缝衔接"),
-            Highlight(icon: "wand.and.stars", title: "新功能抢先体验", subtitle: "第一时间使用实验性高级能力")
+            Highlight(icon: "wand.and.stars", title: "AI 日志助手", subtitle: "一键生成总结与行动项，快速产出周报/日报内容"),
+            Highlight(icon: "lock.shield", title: "本地加密仓", subtitle: "所有日记离线保存，支持 Face ID / Touch ID 私密解锁"),
+            Highlight(icon: "waveform.path.ecg", title: "情绪 & 主题雷达", subtitle: "自动分析情绪、标签与高频主题，洞察效率波动")
         ],
-        navigationTitle: "解锁高级功能",
-        redeemPlaceholder: "例如：AUR-YEAR-XXXX"
+        navigationTitle: "解锁 Dev Diary Pro",
+        redeemPlaceholder: "例如：DEV-YEAR-XXXX"
     )
 }
 

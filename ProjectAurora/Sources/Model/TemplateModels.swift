@@ -10,33 +10,33 @@ enum TemplateType: String, Codable, CaseIterable, Identifiable {
     var displayName: String {
         switch self {
         case .todo:
-            return "Todo"
+            return "Dev Diary"
         case .finance:
             return "记账"
         case .journal:
-            return "日记"
+            return "开发日记"
         }
     }
 
     var marketingTitle: String {
         switch self {
         case .todo:
-            return "任务与专注"
+            return "开发者日记"
         case .finance:
             return "个人记账助手"
         case .journal:
-            return "情绪与日记"
+            return "开发者日记"
         }
     }
 
     var marketingSubtitle: String {
         switch self {
         case .todo:
-            return "看板、清单与番茄钟，一次搞定日常效率管理。"
+            return "像 flomo 一样轻盈，记录代码世界里的灵光与卡点。"
         case .finance:
             return "预算、资产与报表，30 秒快速记账并洞察现金流。"
         case .journal:
-            return "文字、图文、语音全记录，帮你读懂每一次心情波动。"
+            return "像 flomo 一样轻盈，记录代码世界里的灵光与卡点。"
         }
     }
 
@@ -44,11 +44,11 @@ enum TemplateType: String, Codable, CaseIterable, Identifiable {
     var paywallFeatureName: String {
         switch self {
         case .todo:
-            return "Todo List"
+            return "Dev Diary"
         case .finance:
             return "记账助手"
         case .journal:
-            return "日记本"
+            return "Dev Diary"
         }
     }
 
@@ -57,9 +57,9 @@ enum TemplateType: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .todo:
             return [
-                ("checkmark.circle", "智能清单与分组", "从日常到项目，自动整理优先级"),
-                ("timer", "番茄钟聚焦模式", "记录专注时长并生成复盘报表"),
-                ("flame.fill", "习惯追踪", "保持关键习惯连续打卡不掉线")
+                ("sparkles", "轻量闪记", "片段式记录开发灵感"),
+                ("number", "标签聚类", "按照主题快速归档"),
+                ("waveform.path.ecg", "情绪雷达", "追踪效率与心态的变化")
             ]
         case .finance:
             return [
@@ -69,9 +69,9 @@ enum TemplateType: String, Codable, CaseIterable, Identifiable {
             ]
         case .journal:
             return [
-                ("waveform.path.ecg", "情绪热力图", "自动识别一周心情波动"),
-                ("lightbulb", "每日写作提示", "灵感卡片唤起表达欲"),
-                ("mic.and.signal.meter", "多媒体记录", "语音、图文一站式留存")
+                ("wand.and.stars", "AI 日志助手", "自动生成总结与下一步行动"),
+                ("lock.shield", "本地加密仓", "离线存储 + Face ID 私密守护"),
+                ("doc.badge.plus", "Markdown 导出", "一键输出周报、日报素材")
             ]
         }
     }
@@ -192,10 +192,6 @@ struct TemplatePricingConfiguration: Equatable {
 }
 
 extension UserTemplatePreference {
-    var isPomodoroEnabled: Bool {
-        extraSettings["enablePomodoro"]?.boolValue ?? true
-    }
-
     var pricingConfiguration: TemplatePricingConfiguration? {
         guard let currencyRaw = extraSettings["pricingCurrency"]?.stringValue,
               let currency = TemplatePricingCurrency(rawValue: currencyRaw) else {

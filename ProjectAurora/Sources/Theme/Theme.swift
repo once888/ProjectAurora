@@ -16,36 +16,36 @@ enum Theme {
     enum Colors {
         // 使用系统语义颜色以便自动适配深/浅色
         #if canImport(UIKit)
-        static let background = Color(uiColor: .systemBackground)
-        static let primaryText = Color(uiColor: .label)
-        static let secondaryText = Color(uiColor: .secondaryLabel)
-        static let surface = Color(uiColor: .secondarySystemBackground)
-        static let elevatedSurface = Color(uiColor: .tertiarySystemBackground)
+        static let background = Color(hex: "#F6F8FA")
+        static let primaryText = Color(hex: "#1F2933")
+        static let secondaryText = Color(hex: "#6C7A89")
+        static let surface = Color.white
+        static let elevatedSurface = Color.white
         #elseif canImport(AppKit)
-        static let background = Color(nsColor: .windowBackgroundColor)
-        static let primaryText = Color(nsColor: .labelColor)
-        static let secondaryText = Color(nsColor: .secondaryLabelColor)
-        static let surface = Color(nsColor: .underPageBackgroundColor)
-        static let elevatedSurface = Color(nsColor: .controlBackgroundColor)
+        static let background = Color(hex: "#F6F8FA")
+        static let primaryText = Color(hex: "#1F2933")
+        static let secondaryText = Color(hex: "#6C7A89")
+        static let surface = Color.white
+        static let elevatedSurface = Color.white
         #else
         static let background = Color.white
         static let primaryText = Color.black
         static let secondaryText = Color.gray
-        static let surface = Color(white: 0.95)
-        static let elevatedSurface = Color(white: 0.9)
+        static let surface = Color.white
+        static let elevatedSurface = Color.white
         #endif
         
         static let accent = LinearGradient(
-            colors: [Color(hex: "#6E64F0"), Color(hex: "#4388F5")],
+            colors: [Color(hex: "#20C879"), Color(hex: "#0EAD68")],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
-        static let accentColor = Color(hex: "#5D6CF2")
+        static let accentColor = Color(hex: "#20C879")
         
-        static let primaryButtonBackground = Color.black
+        static let primaryButtonBackground = Color(hex: "#20C879")
         static let primaryButtonText = Color.white
         
-        static let destructiveText = Color.red
+        static let destructiveText = Color(hex: "#DA4F4F")
     }
     
     /// 字体集
