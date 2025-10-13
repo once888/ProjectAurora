@@ -8,8 +8,8 @@ struct SettingsView: View {
     
     @StateObject var viewModel: SettingsViewModel
     @Environment(\.dismiss) var dismiss
-    
-    // 主题模式持久化：system/light/dark
+
+    // 仅保留主题模式开关，避免视图过度复杂
     @AppStorage("themeMode") private var themeModeRaw: String = ThemeMode.system.rawValue
     private var themeModeBinding: Binding<ThemeMode> {
         Binding<ThemeMode>(
@@ -21,42 +21,14 @@ struct SettingsView: View {
     var body: some View {
         NavigationView {
             List {
-                // MARK: - 账户部分
-                Section(header: Text("账户")) {
-                    HStack {
-                        Image(systemName: "person.crop.circle.fill")
-                            .font(.largeTitle)
-                            .foregroundStyle(Theme.Colors.accent)
-                        
-                        VStack(alignment: .leading) {
-                            Text(viewModel.userDisplayName)
-                                .font(Theme.Fonts.headline)
-                            Text(viewModel.userEmail)
-                                .font(.subheadline)
-                                .foregroundColor(Theme.Colors.secondaryText)
-                        }
-                    }
-                    .padding(.vertical, Theme.Spacing.small)
+                Section {
+                    profileHeader
+                        .padding(.vertical, Theme.Spacing.small)
+                } header: {
+                    Text("个人资料")
                 }
-                
-                // MARK: - 订阅部分
-                Section(header: Text("订阅")) {
-                    HStack {
-                        Text("当前状态")
-                        Spacer()
-                        subscriptionStatusView
-                    }
-                    
-                    // 只有在未订阅时才显示“管理订阅”按钮
-                    if !viewModel.subscriptionStatus.isActive {
-                        Button("管理订阅") {
-                            // TODO: 在这里弹出付费墙
-                        }
-                    }
-                }
-                
-                // MARK: - 外观
-                Section(header: Text("外观")) {
+
+                Section("通用设置") {
                     Picker("主题模式", selection: themeModeBinding) {
                         Text("跟随系统").tag(ThemeMode.system)
                         Text("浅色").tag(ThemeMode.light)
@@ -64,42 +36,60 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                
-                // MARK: - 关于部分
-                Section(header: Text("关于")) {
-                    Link("隐私政策", destination: URL(string: "https://www.apple.com")!)
-                    Link("服务条款", destination: URL(string: "https://www.apple.com")!)
-                }
             }
-            .listStyle(InsetGroupedListStyle()) // 使用现代的列表样式
+#if os(macOS)
+            .listStyle(.inset)
+#else
+            .listStyle(.insetGrouped)
+#endif
             .navigationTitle("设置")
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("完成") {
-                        dismiss()
-                    }
-                    .tint(Color(Theme.Colors.primaryText))
+#if os(iOS) || os(tvOS)
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("完成") { dismiss() }
                 }
+#endif
+#if os(macOS)
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("完成") { dismiss() }
+                }
+#endif
             }
         }
     }
-    
-    /// 根据订阅状态返回不同的视图
-    @ViewBuilder
-    private var subscriptionStatusView: some View {
-        switch viewModel.subscriptionStatus {
-        case .notSubscribed:
-            Text("未订阅")
-                .foregroundColor(Theme.Colors.secondaryText)
-        case .subscribed(let planName):
-            Text(planName)
-                .fontWeight(.semibold)
-                .foregroundColor(.green)
-        case .inTrial(let planName, _):
-            Text("试用中: \(planName)")
-                .fontWeight(.semibold)
-                .foregroundColor(.blue)
+}
+
+private extension SettingsView {
+    var profileHeader: some View {
+        HStack(alignment: .center, spacing: Theme.Spacing.large) {
+            ZStack {
+                Circle()
+                    .fill(Theme.Colors.accentColor.opacity(0.15))
+                    .frame(width: 56, height: 56)
+                Text(profileInitial)
+                    .font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(Theme.Colors.accentColor)
+            }
+
+            VStack(alignment: .leading, spacing: Theme.Spacing.small * 0.5) {
+                Text(viewModel.userDisplayName)
+                    .font(Theme.Fonts.headline)
+                    .foregroundStyle(Theme.Colors.primaryText)
+                Text(viewModel.userEmail)
+                    .font(Theme.Fonts.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("个人资料")
+        .accessibilityValue("姓名：\(viewModel.userDisplayName)，邮箱：\(viewModel.userEmail)")
+    }
+
+    var profileInitial: String {
+        guard let initial = viewModel.userDisplayName.first else { return "我" }
+        return String(initial).uppercased()
     }
 }
 

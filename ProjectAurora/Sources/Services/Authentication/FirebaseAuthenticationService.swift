@@ -2,6 +2,9 @@ import Foundation
 import Combine
 import CryptoKit // 用于创建加密安全的随机数 (nonce)
 import AuthenticationServices // 用于处理Apple登录UI和凭证
+#if canImport(UIKit)
+import UIKit
+#endif
 import Firebase
 import FirebaseAuth
 
@@ -144,9 +147,11 @@ private class AppleSignInController: NSObject, ASAuthorizationControllerDelegate
             self.continuation = continuation
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = self
+            #if canImport(UIKit)
             if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                 controller.presentationContextProvider = windowScene
             }
+            #endif
             controller.performRequests()
         }
     }
@@ -164,9 +169,10 @@ private class AppleSignInController: NSObject, ASAuthorizationControllerDelegate
     }
 }
 
+#if canImport(UIKit)
 extension UIWindowScene: ASAuthorizationControllerPresentationContextProviding {
     public func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
         return self.keyWindow!
     }
 }
-
+#endif

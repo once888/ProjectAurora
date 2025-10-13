@@ -12,6 +12,9 @@ struct ProjectAuroraApp: App {
     private let monetizationService: MonetizationService
     private let onboardingStatusService: OnboardingStatusService
     private let whatsNewService: WhatsNewService
+    private let templatePreferenceService: TemplatePreferenceService
+    private let templateRepository: TemplatePackRepository
+    private let analyticsService: AnalyticsService
     
     init() {
         // **修复：将Firebase配置移到首行**
@@ -23,17 +26,26 @@ struct ProjectAuroraApp: App {
         let onboardingService = UserDefaultsOnboardingStatusService()
         let monetizationService = MockMonetizationService()
         let whatsNewService = UserDefaultsWhatsNewService()
+        let persistenceContainer = PersistenceController.shared
+        let templatePreferenceService = CoreDataTemplatePreferenceService(repository: CoreDataTemplatePreferenceRepository(container: persistenceContainer))
+        let templateRepository = StaticTemplatePackRepository()
+        let analyticsService = ConsoleAnalyticsService()
         
         // 将服务实例保存到属性中
         self.onboardingStatusService = onboardingService
         self.authService = authService
         self.monetizationService = monetizationService
         self.whatsNewService = whatsNewService
+        self.templatePreferenceService = templatePreferenceService
+        self.templateRepository = templateRepository
+        self.analyticsService = analyticsService
         
         // 创建顶层ViewModel并注入其需要的所有服务
         _appViewModel = StateObject(wrappedValue: AppViewModel(
             onboardingStatusService: onboardingService,
-            whatsNewService: whatsNewService
+            whatsNewService: whatsNewService,
+            templatePreferenceService: templatePreferenceService,
+            analyticsService: analyticsService
         ))
     }
     
@@ -42,7 +54,10 @@ struct ProjectAuroraApp: App {
             AppView(
                 viewModel: appViewModel,
                 authService: authService,
-                monetizationService: monetizationService
+                monetizationService: monetizationService,
+                templateRepository: templateRepository,
+                templatePreferenceService: templatePreferenceService,
+                analyticsService: analyticsService
             )
             .preferredColorScheme(themeMode.colorScheme)
         }

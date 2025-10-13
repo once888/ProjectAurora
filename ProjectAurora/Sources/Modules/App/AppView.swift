@@ -9,6 +9,9 @@ struct AppView: View {
     
     let authService: AuthenticationService
     let monetizationService: MonetizationService
+    let templateRepository: TemplatePackRepository
+    let templatePreferenceService: TemplatePreferenceService
+    let analyticsService: AnalyticsService
     
     var body: some View {
         // 使用ZStack来管理顶层视图的切换，并为每个切换添加动画
@@ -27,9 +30,16 @@ struct AppView: View {
             } else {
                 // 如果都不需要，显示主应用视图
                 RootView(
-                    viewModel: RootViewModel(authService: authService),
+                    viewModel: RootViewModel(
+                        authService: authService,
+                        templatePreferenceService: templatePreferenceService,
+                        templateRepository: templateRepository
+                    ),
                     authService: authService,
-                    monetizationService: monetizationService
+                    monetizationService: monetizationService,
+                    templatePreferenceService: templatePreferenceService,
+                    templateRepository: templateRepository,
+                    analyticsService: analyticsService
                 )
                 .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .trailing)))
             }

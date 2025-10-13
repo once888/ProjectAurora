@@ -26,7 +26,7 @@ class MockAuthenticationService: AuthenticationService, ObservableObject {
     }
     
     func signInWithApple() async throws -> User {
-        try await Task.sleep(nanoseconds: 1_000_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 1_000_000_000)
         print("🤖 MockAuth: 正在模拟Apple登录...")
         let mockUser = User(uid: "mock_user_123", email: "mock.user@aurora.com", displayName: "模拟用户")
         self.currentUser = mockUser

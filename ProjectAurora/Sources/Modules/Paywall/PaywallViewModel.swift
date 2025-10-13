@@ -59,7 +59,7 @@ class PaywallViewModel: ObservableObject {
     /// 从支付服务获取商品列表。
     func loadProducts() {
         isLoading = true
-        Task {
+    _Concurrency.Task {
             do {
                 self.products = try await monetizationService.fetchProducts()
                 // 默认选中年度套餐
@@ -79,7 +79,7 @@ class PaywallViewModel: ObservableObject {
     /// 处理购买指定商品的逻辑。
     func purchase(product: Product) {
         isLoading = true
-        Task {
+    _Concurrency.Task {
             do {
                 try await monetizationService.purchase(product: product)
             } catch {
@@ -92,7 +92,7 @@ class PaywallViewModel: ObservableObject {
     /// 处理恢复购买的逻辑。
     func restorePurchases() {
         isLoading = true
-        Task {
+    _Concurrency.Task {
             do {
                 try await monetizationService.restorePurchases()
             } catch {
@@ -111,7 +111,7 @@ class PaywallViewModel: ObservableObject {
         }
         redeemErrorMessage = nil
         isLoading = true
-        Task {
+    _Concurrency.Task {
             do {
                 try await monetizationService.redeem(serialCode: code)
                 serialCode = ""

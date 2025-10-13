@@ -1,17 +1,26 @@
 import SwiftUI
+import Foundation
 
 /// `PaywallView` 是向用户展示订阅选项的界面。
 ///
 /// 这个视图完全由 `PaywallViewModel` 驱动，并使用 `Theme` 引擎进行样式化。
 /// 它负责展示产品、处理加载状态，并在用户已经订阅时显示感谢信息。
 struct PaywallView: View {
-    
+
     /// 从外部注入的 ViewModel。使用 `@StateObject` 来管理其生命周期。
-    @StateObject var viewModel: PaywallViewModel
-    
+    @StateObject private var viewModel: PaywallViewModel
+
+    /// 当前付费墙所针对的模板上下文，驱动文案展示。
+    private let featureContext: PaywallFeatureContext
+
     /// 用于关闭视图的环境变量。
     @Environment(\.dismiss) var dismiss
-    
+
+    init(viewModel: PaywallViewModel, featureContext: PaywallFeatureContext = .generic) {
+        _viewModel = StateObject(wrappedValue: viewModel)
+        self.featureContext = featureContext
+    }
+
     var body: some View {
         NavigationView {
             ZStack {
@@ -30,56 +39,66 @@ struct PaywallView: View {
                     loadingOverlay
                 }
             }
-            .navigationTitle("解锁高级功能")
+            .navigationTitle(featureContext.navigationTitle)
+#if os(iOS) || os(tvOS)
             .navigationBarTitleDisplayMode(.inline)
+#endif
             .toolbar {
                 // 关闭按钮
+#if os(iOS) || os(tvOS)
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("关闭") {
-                        dismiss()
-                    }
-                    .tint(Color(Theme.Colors.primaryText))
+                    closeToolbarButton
                 }
+#endif
+#if os(macOS)
+                ToolbarItem(placement: .automatic) {
+                    closeToolbarButton
+                }
+#endif
             }
         }
     }
     
     /// 付费墙的主要内容视图（重设为对比式付费墙）
     private var mainPaywallContent: some View {
-        VStack(spacing: Theme.Spacing.medium) {
-            headerView
-                .padding(.top, Theme.Spacing.large)
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: Theme.Spacing.medium) {
+                headerView
+                    .padding(.top, Theme.Spacing.large)
 
-            if viewModel.isOfferActive { countdownBanner }
+                if viewModel.isOfferActive { countdownBanner }
 
-            planSelectionView
+                planSelectionView
 
-            primaryCTA
-                .padding(.top, Theme.Spacing.small)
+                primaryCTA
+                    .padding(.top, Theme.Spacing.small)
 
-            comparisonSection
-                .padding(.top, Theme.Spacing.medium)
+                if !featureContext.highlights.isEmpty {
+                    featureHighlightsSection
+                        .padding(.top, Theme.Spacing.medium)
+                }
 
-            serialRedeemSection
-                .padding(.top, Theme.Spacing.small)
+                serialRedeemSection
+                    .padding(.top, Theme.Spacing.small)
 
-            Spacer(minLength: Theme.Spacing.medium)
-
-            footerButtons
+                footerButtons
+                    .padding(.top, Theme.Spacing.large)
+            }
+            .padding(.horizontal, Theme.Spacing.medium)
+            .padding(.bottom, Theme.Spacing.xlarge)
         }
-        .padding(.horizontal, Theme.Spacing.medium)
     }
     
     /// 顶部标题与卖点
     private var headerView: some View {
         VStack(spacing: Theme.Spacing.small) {
-            Image(systemName: "sparkles")
+            Image(systemName: featureContext.heroSymbolName)
                 .font(.system(size: 44))
                 .foregroundStyle(Theme.Colors.accent)
-            Text("解锁 Aurora 高级功能")
+            Text(featureContext.heroTitle)
                 .font(Theme.Fonts.largeTitle)
                 .foregroundColor(Theme.Colors.primaryText)
-            Text("更快的 AI 能力 · 云同步 · 全部模板")
+            Text(featureContext.heroSubtitle)
                 .font(Theme.Fonts.headline)
                 .foregroundColor(Theme.Colors.secondaryText)
         }
@@ -121,7 +140,7 @@ struct PaywallView: View {
         Button(action: { viewModel.purchaseSelected() }) {
             HStack {
                 Image(systemName: "lock.open.fill")
-                Text("立刻解锁高级功能")
+                Text(featureContext.ctaTitle)
             }
             .font(Theme.Fonts.headline)
             .foregroundColor(Theme.Colors.primaryButtonText)
@@ -133,54 +152,23 @@ struct PaywallView: View {
         .disabled(viewModel.products.isEmpty)
     }
 
-    /// 对比区：明确三种方案差异
-    private var comparisonSection: some View {
+    /// 高级功能亮点
+    private var featureHighlightsSection: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.small) {
-            Text("方案对比")
+            Text(featureContext.highlightsTitle)
                 .font(Theme.Fonts.headline)
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: Theme.Spacing.small) {
-                    Text("")
-                    Text("无限次AI调用")
-                    Text("跨设备云同步")
-                    Text("全部高级模板")
-                    Text("优先体验新功能")
-                    Text("按月灵活取消")
-                    Text("一次购买永久使用")
-                }
-                Spacer()
-                VStack(spacing: Theme.Spacing.small) {
-                    Text("月度")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "xmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "xmark")
-                }
-                Spacer()
-                VStack(spacing: Theme.Spacing.small) {
-                    Text("年度")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "xmark")
-                    Image(systemName: "xmark")
-                }
-                Spacer()
-                VStack(spacing: Theme.Spacing.small) {
-                    Text("永久")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "checkmark")
-                    Image(systemName: "xmark")
-                    Image(systemName: "checkmark")
+                .foregroundColor(Theme.Colors.primaryText)
+
+            VStack(spacing: Theme.Spacing.medium) {
+                ForEach(featureContext.highlights) { highlight in
+                    FeatureRow(
+                        icon: highlight.icon,
+                        title: highlight.title,
+                        subtitle: highlight.subtitle
+                    )
                 }
             }
-            .font(Theme.Fonts.body)
-            .foregroundColor(Theme.Colors.primaryText)
+            .padding(.top, Theme.Spacing.small)
         }
     }
 
@@ -189,8 +177,12 @@ struct PaywallView: View {
         DisclosureGroup("已有序列号？点击兑换") {
             VStack(alignment: .leading, spacing: Theme.Spacing.small) {
                 HStack {
-                    TextField("例如：AUR-YEAR-XXXX", text: $viewModel.serialCode)
+                    TextField(featureContext.redeemPlaceholder, text: $viewModel.serialCode)
                         .textFieldStyle(.roundedBorder)
+#if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        .disableAutocorrection(true)
+#endif
                     Button("兑换") { viewModel.redeemSerialCode() }
                         .buttonStyle(.borderedProminent)
                 }
@@ -224,7 +216,7 @@ struct PaywallView: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 60))
                 .foregroundStyle(Theme.Colors.accent)
-            Text("您已是高级会员")
+            Text("您已解锁 \(featureContext.featureName) 高级功能")
                 .font(Theme.Fonts.title2)
             if case .subscribed(let planName) = viewModel.subscriptionStatus {
                 Text("当前方案: \(planName)")
@@ -264,22 +256,38 @@ struct PaywallView: View {
     }
 }
 
+private extension PaywallView {
+    var closeToolbarButton: some View {
+        Button("关闭") {
+            dismiss()
+        }
+        .tint(Color(Theme.Colors.primaryText))
+    }
+}
+
 // MARK: - Subviews
 
 /// 用于显示单条特性的辅助视图
 struct FeatureRow: View {
     let icon: String
-    let text: String
-    
+    let title: String
+    let subtitle: String
+
     var body: some View {
-        HStack(spacing: Theme.Spacing.medium) {
+        HStack(alignment: .top, spacing: Theme.Spacing.medium) {
             Image(systemName: icon)
                 .font(.headline)
-                .frame(width: 25)
+                .frame(width: 28)
                 .foregroundStyle(Theme.Colors.accent)
-            Text(text)
-                .font(Theme.Fonts.body)
-                .foregroundColor(Theme.Colors.primaryText)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(Theme.Fonts.body)
+                    .foregroundColor(Theme.Colors.primaryText)
+                Text(subtitle)
+                    .font(.footnote)
+                    .foregroundColor(Theme.Colors.secondaryText)
+            }
         }
     }
 }
@@ -309,6 +317,107 @@ struct ProductRow: View {
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
         .foregroundColor(Theme.Colors.primaryText)
+    }
+}
+
+// MARK: - Feature Context
+
+struct PaywallFeatureContext {
+    struct Highlight: Identifiable {
+        let id = UUID()
+        let icon: String
+        let title: String
+        let subtitle: String
+    }
+
+    let featureName: String
+    let heroTitle: String
+    let heroSubtitle: String
+    let heroSymbolName: String
+    let ctaTitle: String
+    let highlightsTitle: String
+    let highlights: [Highlight]
+    let navigationTitle: String
+    let redeemPlaceholder: String
+
+    static let generic = PaywallFeatureContext(
+        featureName: "Aurora",
+        heroTitle: "解锁 Aurora 高级功能",
+        heroSubtitle: "更快的 AI 能力 · 云同步 · 全部模板",
+        heroSymbolName: "sparkles",
+        ctaTitle: "立即解锁高级功能",
+        highlightsTitle: "高级功能亮点",
+        highlights: [
+            Highlight(icon: "bolt.fill", title: "AI 智能助手", subtitle: "批量生成模板，提升工作效率"),
+            Highlight(icon: "icloud.fill", title: "跨设备同步", subtitle: "在手机、Pad 与桌面间无缝衔接"),
+            Highlight(icon: "wand.and.stars", title: "新功能抢先体验", subtitle: "第一时间使用实验性高级能力")
+        ],
+        navigationTitle: "解锁高级功能",
+        redeemPlaceholder: "例如：AUR-YEAR-XXXX"
+    )
+}
+
+extension PaywallFeatureContext {
+    init(templatePack: TemplatePack?, fallbackTemplateType: TemplateType? = nil) {
+        if let pack = templatePack {
+            self = PaywallFeatureContext.make(from: pack)
+        } else if let type = fallbackTemplateType {
+            self = PaywallFeatureContext.make(from: type)
+        } else {
+            self = .generic
+        }
+    }
+
+    private static func make(from pack: TemplatePack) -> PaywallFeatureContext {
+        let featureName = pack.type.paywallFeatureName
+        let heroTitle = "解锁 \(featureName) 高级功能"
+        let heroSubtitle = pack.type.marketingSubtitle
+        let heroSymbol = pack.insightCards.first?.systemImageName ?? "sparkles"
+
+        let mappedHighlights = pack.insightCards.map {
+            Highlight(icon: $0.systemImageName, title: $0.title, subtitle: $0.subtitle)
+        }
+
+        let preferredHighlights: [Highlight]
+        if mappedHighlights.isEmpty {
+            preferredHighlights = pack.type.defaultPaywallHighlightSeeds.map {
+                Highlight(icon: $0.icon, title: $0.title, subtitle: $0.subtitle)
+            }
+        } else {
+            preferredHighlights = mappedHighlights
+        }
+
+        return PaywallFeatureContext(
+            featureName: featureName,
+            heroTitle: heroTitle,
+            heroSubtitle: heroSubtitle,
+            heroSymbolName: heroSymbol,
+            ctaTitle: "立即解锁 \(featureName)",
+            highlightsTitle: "\(featureName) 高级亮点",
+            highlights: Array(preferredHighlights.prefix(3)),
+            navigationTitle: heroTitle,
+            redeemPlaceholder: "例如：AUR-YEAR-XXXX"
+        )
+    }
+
+    private static func make(from type: TemplateType) -> PaywallFeatureContext {
+        let featureName = type.paywallFeatureName
+        let heroTitle = "解锁 \(featureName) 高级功能"
+        let heroSubtitle = type.marketingSubtitle
+        let seeds = type.defaultPaywallHighlightSeeds
+        let highlights = seeds.map { Highlight(icon: $0.icon, title: $0.title, subtitle: $0.subtitle) }
+
+        return PaywallFeatureContext(
+            featureName: featureName,
+            heroTitle: heroTitle,
+            heroSubtitle: heroSubtitle,
+            heroSymbolName: seeds.first?.icon ?? "sparkles",
+            ctaTitle: "立即解锁 \(featureName)",
+            highlightsTitle: "\(featureName) 高级亮点",
+            highlights: Array(highlights.prefix(3)),
+            navigationTitle: heroTitle,
+            redeemPlaceholder: "例如：AUR-YEAR-XXXX"
+        )
     }
 }
 

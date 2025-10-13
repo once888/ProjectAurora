@@ -28,7 +28,7 @@ class MockMonetizationService: MonetizationService, ObservableObject {
     
     func fetchProducts() async throws -> [Product] {
         print("🤖 MockMonetization: 正在模拟获取商品列表...")
-        try await Task.sleep(nanoseconds: 1_500_000_000) // 模拟1.5秒网络延迟
+    try await _Concurrency.Task.sleep(nanoseconds: 1_500_000_000) // 模拟1.5秒网络延迟
         
         // 返回一个硬编码的、用于测试的商品列表
         let products = [
@@ -43,7 +43,7 @@ class MockMonetizationService: MonetizationService, ObservableObject {
     
     func purchase(product: Product) async throws {
         print("🤖 MockMonetization: 正在模拟购买商品 '\(product.displayName)'...")
-        try await Task.sleep(nanoseconds: 2_000_000_000) // 模拟2秒购买处理延迟
+    try await _Concurrency.Task.sleep(nanoseconds: 2_000_000_000) // 模拟2秒购买处理延迟
         
         // 模拟购买成功，并将状态更新为已订阅
         self.status = .subscribed(planName: product.displayName)
@@ -52,7 +52,7 @@ class MockMonetizationService: MonetizationService, ObservableObject {
     
     func restorePurchases() async throws {
         print("🤖 MockMonetization: 正在模拟恢复购买...")
-        try await Task.sleep(nanoseconds: 2_000_000_000) // 模拟2秒恢复处理延迟
+    try await _Concurrency.Task.sleep(nanoseconds: 2_000_000_000) // 模拟2秒恢复处理延迟
         
         // 检查当前用户是否已经订阅，如果不是，则模拟恢复成功
         if !status.isActive {
@@ -66,7 +66,7 @@ class MockMonetizationService: MonetizationService, ObservableObject {
     // MARK: - Serial Code Redeem
     func redeem(serialCode: String) async throws {
         print("🤖 MockMonetization: 正在模拟校验序列号 \(serialCode)...")
-        try await Task.sleep(nanoseconds: 1_000_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 1_000_000_000)
         let normalized = serialCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         if normalized.hasPrefix("AUR-LIFE-") || normalized.hasPrefix("AUR-LIFETIME-") {
             self.status = .subscribed(planName: "永久会员 (序列号)")

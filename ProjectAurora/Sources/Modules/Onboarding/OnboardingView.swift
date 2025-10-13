@@ -17,19 +17,19 @@ class OnboardingViewModel: ObservableObject {
     /// 引导页的所有页面数据。
     let pages: [OnboardingPage] = [
         OnboardingPage(
-            systemImageName: "bolt.fill",
-            title: "极速构建",
-            description: "基于顶级架构，将数月的开发时间缩短至数天，让您专注于最核心的业务。"
+            systemImageName: "list.bullet.rectangle",
+            title: "今日规划，一目了然",
+            description: "写下今天想完成的三件大事，按生活、工作与学习分组，保持专注节奏。"
         ),
         OnboardingPage(
-            systemImageName: "chart.line.uptrend.xyaxis",
-            title: "智能增长",
-            description: "内置A/B测试与数据分析套件，让您的每一次产品迭代都有数据支撑，科学提升收益。"
+            systemImageName: "timer",
+            title: "番茄钟驱动效率",
+            description: "默认 25 分钟即可启动，也可以自定义时长与任务，让每次专注都被记录。"
         ),
         OnboardingPage(
-            systemImageName: "macbook.and.iphone",
-            title: "全平台覆盖",
-            description: "一次开发，原生支持iOS, iPadOS, macOS甚至visionOS，轻松触达更广阔的市场。"
+            systemImageName: "chart.bar.xaxis",
+            title: "复盘你的高光",
+            description: "自动汇总每日专注分钟与完成的番茄数，帮你坚持高效习惯。"
         )
     ]
     
@@ -47,7 +47,9 @@ struct OnboardingView: View {
     var onComplete: () -> Void
     
     var body: some View {
-        VStack {
+        VStack(spacing: Theme.Spacing.xlarge) {
+            welcomeHeader
+
             // 使用TabView和PageTabViewStyle创建可滑动的页面效果
             TabView(selection: $viewModel.currentPageIndex) {
                 ForEach(viewModel.pages.indices, id: \.self) { index in
@@ -55,7 +57,11 @@ struct OnboardingView: View {
                         .tag(index)
                 }
             }
+#if os(iOS) || os(tvOS)
             .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never)) // 隐藏默认的页码点
+#else
+            .tabViewStyle(DefaultTabViewStyle())
+#endif
             .animation(.easeInOut, value: viewModel.currentPageIndex)
             
             // 自定义的页码指示器和按钮
@@ -66,6 +72,19 @@ struct OnboardingView: View {
         .edgesIgnoringSafeArea(.all)
     }
     
+    private var welcomeHeader: some View {
+        VStack(spacing: Theme.Spacing.small) {
+            Text("Todo 番茄清单")
+                .font(Theme.Fonts.largeTitle)
+                .foregroundColor(Theme.Colors.primaryText)
+
+            Text("写下计划 · 启动番茄钟 · 记录每次专注")
+                .font(Theme.Fonts.callout)
+                .foregroundColor(Theme.Colors.secondaryText)
+        }
+        .padding(.top, Theme.Spacing.xxlarge)
+    }
+
     /// 底部的页码指示器和操作按钮
     private var footerView: some View {
         HStack {
@@ -83,7 +102,7 @@ struct OnboardingView: View {
             // 在最后一页显示“开始使用”按钮，否则显示“下一步”
             if viewModel.currentPageIndex == viewModel.pages.count - 1 {
                 Button(action: onComplete) {
-                    Text("开始使用")
+                    Text("开始今日计划")
                         .font(Theme.Fonts.headline)
                         .foregroundColor(Theme.Colors.primaryButtonText)
                         .padding(.horizontal, Theme.Spacing.large)

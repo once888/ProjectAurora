@@ -36,7 +36,7 @@ class SupabaseAuthenticationService: AuthenticationService {
     // 在初始化时启动一个监听任务，把 Supabase 的状态变化转发到 Combine Subject。
     init() {
         // 初始一次推送当前用户（如果可获得）
-        Task { [weak self] in
+    _Concurrency.Task { [weak self] in
             guard let self else { return }
             if let supabaseUser = try? await self.client.auth.user() {
                 let mapped = User(
@@ -53,7 +53,7 @@ class SupabaseAuthenticationService: AuthenticationService {
         }
         
         // 持续监听认证状态变化（异步序列）
-        Task { [weak self] in
+    _Concurrency.Task { [weak self] in
             guard let self else { return }
             for await change in self.client.auth.authStateChanges {
                 // `change` 通常为 (AuthChangeEvent, Session?) 元组
@@ -104,7 +104,7 @@ class SupabaseAuthenticationService: AuthenticationService {
     }
     
     func signOut() {
-        Task {
+    _Concurrency.Task {
             do {
                 try await client.auth.signOut()
                 self.lastKnownUser = nil
